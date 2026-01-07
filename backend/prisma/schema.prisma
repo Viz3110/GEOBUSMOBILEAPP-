@@ -1,0 +1,68 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  phone     String    @unique
+  name      String?
+  bookings  Booking[]
+}
+
+model Bus {
+  id         Int          @id @default(autoincrement())
+  name       String
+  from       String
+  to         String
+  departure  String
+  arrival    String
+  rating     Float
+  price      Int
+  seats      Int
+  bookings   Booking[]
+  schedules  BusSchedule[]
+}
+
+model BusSchedule {
+  id        Int   @id @default(autoincrement())
+  busId     Int
+  date      String
+
+  bus Bus @relation(fields: [busId], references: [id])
+}
+
+model Booking {
+  id         Int         @id @default(autoincrement())
+  ticketId   String
+  from       String
+  to         String
+  date       String
+  seats      String[]
+  boarding   String
+  dropping   String
+  totalPrice Int
+
+  userId Int
+  busId  Int
+
+  user User @relation(fields: [userId], references: [id])
+  bus  Bus  @relation(fields: [busId], references: [id])
+
+  passengers Passenger[]
+}
+
+model Passenger {
+  id        Int      @id @default(autoincrement())
+  name      String
+  gender    String
+  age       Int
+
+  bookingId Int              // FIXED TYPE
+  booking   Booking @relation(fields: [bookingId], references: [id])
+}
